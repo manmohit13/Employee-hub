@@ -1,0 +1,52 @@
+import axios from 'axios';
+
+export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:1337';
+export const TOKEN_KEY = 'jwt';
+
+const api = axios.create({
+  baseURL: `${API_URL}/api`,
+});
+
+// 1) Attach the JWT to authenticated requests, not login/register calls
+api.interceptors.request.use((config) => {
+  if (config.url?.startsWith('/auth/')) {
+    return config;
+  }
+
+  const token = localStorage.getItem(TOKEN_KEY);
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// 2) If the token is rejected, clear it and go to the login page
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const isAuthCall = error.config?.url?.startsWith('/auth/');
+    if (error.response?.status === 401 && !isAuthCall) {
+      localStorage.removeItem(TOKEN_KEY);
+      if (window.location.pathname !== '/login') {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+/** Turns a Strapi upload path like /uploads/a.jpg into a full URL */
+export const mediaUrl = (url?: string | null): string => {
+  if (!url) return '';
+  return url.startsWith('http') ? url : `${API_URL}${url}`;
+};
+
+/** Pulls a readable message out of any error */
+export function getErrorMessage(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    return error.response?.data?.error?.message ?? error.message;
+  }
+  return error instanceof Error ? error.message : 'Something went wrong';
+}
+
+export default api;
