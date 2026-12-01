@@ -42,11 +42,13 @@ export default factories.createCoreController(
         if (existing) return ctx.badRequest('You have already checked in today');
 
         const now = new Date();
+        const attendanceStatus: 'late' | 'present' = isLate(now) ? 'late' : 'present';
         const created = await strapi.documents(ATTENDANCE_UID).create({
           data: {
             date: today,
             checkIn: now.toISOString(),
-            cstatus: isLate(now) ? 'late' : 'present',
+            cstatus: attendanceStatus,
+            attendanceStatus: attendanceStatus,
             employee: employee.documentId,
           },
         });
@@ -139,6 +141,19 @@ export default factories.createCoreController(
         }
 
         return super.findOne(ctx);
+      },
+            // ---------- POST /api/attendances (HR/Admin manual entry) ----------
+      async create(ctx) {
+        const data = ctx.request.body?.data ?? {};
+
+        if (data.employee && data.date) {
+          const existing = await findRecordForDay(String(data.employee), data.date);
+          if (existing) {
+            return ctx.badRequest('Attendance for this employee and date already exists');
+          }
+        }
+
+        return super.create(ctx);
       },
     };
   }

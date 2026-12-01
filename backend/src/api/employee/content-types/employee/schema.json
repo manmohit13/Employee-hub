@@ -71,6 +71,15 @@
       "relation": "oneToMany",
       "target": "api::attendance.attendance",
       "mappedBy": "employee"
+    },
+    "employmentStatus": {
+      "type": "enumeration",
+      "required": true,
+      "default": "active",
+      "enum": [
+        "active",
+        " inactive"
+      ]
     }
   }
 }

@@ -3,20 +3,24 @@ import Layout from './components/Layout';
 import GuestRoute from './routes/GuestRoute';
 import ProtectedRoute from './routes/ProtectedRoute';
 import RoleRoute from './routes/RoleRoute';
+import LoginPage from './pages/auth/LoginPage';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/dashboard/Dashboard';
+import Departments from './pages/departments/Departments';
+import Employees from './pages/employees/Employees';
+import EmployeeForm from './pages/employees/EmployeeForm';
+import EmployeeDetails from './pages/employees/EmployeeDetails';
 import Placeholder from './pages/Placeholder';
 import Unauthorized from './pages/Unauthorized';
 import NotFound from './pages/NotFound';
-import Login from './pages/Login';
-import Departments from './pages/departments/Departments';
+import Attendance from './pages/attendance/Attendance';
 
 export default function App() {
   return (
     <Routes>
       {/* Only for logged-out visitors */}
       <Route element={<GuestRoute />}>
-       <Route path="/login" element={<Login />} />
+        <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<Register />} />
       </Route>
 
@@ -24,11 +28,17 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
-          <Route path="employees" element={<Placeholder title="Employees" />} />
-          <Route path="departments" element={<Departments />} />
-          <Route path="attendance" element={<Placeholder title="Attendance" />} />
 
-          {/* Admin only */}
+          <Route path="employees" element={<Employees />} />
+          <Route element={<RoleRoute allowedRoles={['Admin', 'HR']} />}>
+            <Route path="employees/new" element={<EmployeeForm />} />
+          </Route>
+          <Route path="employees/:id" element={<EmployeeDetails />} />
+          <Route path="employees/:id/edit" element={<EmployeeForm />} />
+
+          <Route path="departments" element={<Departments />} />
+          <Route path="attendance" element={<Attendance />} />
+
           <Route element={<RoleRoute allowedRoles={['Admin']} />}>
             <Route path="users" element={<Placeholder title="Users & Roles" />} />
           </Route>

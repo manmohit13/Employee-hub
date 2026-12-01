@@ -491,16 +491,16 @@ export interface ApiAttendanceAttendance extends Struct.CollectionTypeSchema {
     draftAndPublish: true;
   };
   attributes: {
+    attendanceStatus: Schema.Attribute.Enumeration<
+      ['present', 'absent', 'late', 'leave']
+    > &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'present'>;
     checkIn: Schema.Attribute.DateTime;
     checkOut: Schema.Attribute.DateTime;
     createdAt: Schema.Attribute.DateTime;
     createdBy: Schema.Attribute.Relation<'oneToOne', 'admin::user'> &
       Schema.Attribute.Private;
-    cstatus: Schema.Attribute.Enumeration<
-      ['present', 'absent', 'late', 'leave']
-    > &
-      Schema.Attribute.Required &
-      Schema.Attribute.DefaultTo<'present'>;
     date: Schema.Attribute.Date & Schema.Attribute.Required;
     employee: Schema.Attribute.Relation<'manyToOne', 'api::employee.employee'>;
     locale: Schema.Attribute.String & Schema.Attribute.Private;
@@ -577,6 +577,9 @@ export interface ApiEmployeeEmployee extends Struct.CollectionTypeSchema {
     email: Schema.Attribute.String &
       Schema.Attribute.Required &
       Schema.Attribute.Unique;
+    employmentStatus: Schema.Attribute.Enumeration<['active', ' inactive']> &
+      Schema.Attribute.Required &
+      Schema.Attribute.DefaultTo<'active'>;
     firstName: Schema.Attribute.String & Schema.Attribute.Required;
     joiningDate: Schema.Attribute.Date & Schema.Attribute.Required;
     lastName: Schema.Attribute.String & Schema.Attribute.Required;

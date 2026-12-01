@@ -1,10 +1,11 @@
 import axios from 'axios';
-
+import qs from 'qs';
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:1337';
 export const TOKEN_KEY = 'jwt';
 
 const api = axios.create({
   baseURL: `${API_URL}/api`,
+  paramsSerializer: (params) => qs.stringify(params, { encodeValuesOnly: true }),
 });
 
 // 1) Attach the JWT to authenticated requests, not login/register calls

@@ -34,7 +34,7 @@ export interface Employee {
   designation: string;
   salary?: number | null; // hidden by the API for the Employee role
   joiningDate: string; // YYYY-MM-DD
-  status: 'active' | 'inactive';
+employmentStatus: 'active' | 'inactive';
   photo?: MediaFile | null;
   department?: Department | null;
   user?: User | null;
@@ -48,7 +48,7 @@ export interface Attendance {
   date: string; // YYYY-MM-DD
   checkIn?: string | null; // ISO datetime
   checkOut?: string | null;
-  status: AttendanceStatus;
+ attendanceStatus: AttendanceStatus;
   employee?: Employee | null;
 }
 
