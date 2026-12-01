@@ -14,7 +14,14 @@ export default function Avatar({ photo, firstName = '', lastName = '', size = 40
   const style = { width: size, height: size, fontSize: size * 0.38 };
 
   if (url) {
-    return <img src={url} alt={`${firstName} ${lastName}`} style={style} className="rounded-full object-cover" />;
+    return (
+      <img
+        src={url}
+        alt={`${firstName} ${lastName}`}
+        style={style}
+        className="shrink-0 rounded-full object-cover"
+      />
+    );
   }
 
   return (

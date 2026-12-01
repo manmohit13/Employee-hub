@@ -65,6 +65,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     await completeLogin(jwt);
   };
 
+  const refreshProfile = async () => {
+    setUser(await fetchProfile());
+  };
+
   const logout = () => {
     localStorage.removeItem(TOKEN_KEY);
     setUser(null);
@@ -73,7 +77,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
   const hasRole = (...roles: RoleName[]) => !!user?.role && roles.includes(user.role.name);
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, hasRole }}>
+    <AuthContext.Provider value={{ user, loading, login, register, refreshProfile, logout, hasRole }}>
       {children}
     </AuthContext.Provider>
   );

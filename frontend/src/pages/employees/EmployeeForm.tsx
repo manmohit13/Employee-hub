@@ -17,6 +17,7 @@ import { useAuth } from '../../hooks/useAuth';
 import type { Department, MediaFile } from '../../types';
 
 const MAX_IMAGE_MB = 2;
+const PROFILE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 const selectClass = 'app-input';
 
@@ -35,7 +36,7 @@ interface FormValues {
 export default function EmployeeForm() {
     const { id } = useParams<{ id: string }>(); // present when editing
     const navigate = useNavigate();
-    const { user, hasRole } = useAuth();
+    const { user, hasRole, refreshProfile } = useAuth();
 
     // An "Employee" role user can only edit their own limited profile
     const isSelfEdit = hasRole('Employee');
@@ -126,11 +127,15 @@ export default function EmployeeForm() {
         setFileError('');
         if (!file) return;
 
-        if (!file.type.startsWith('image/')) {
-            setFileError('Please choose an image file (JPG, PNG, WEBP)');
+        if (!PROFILE_IMAGE_TYPES.has(file.type)) {
+            setPhotoFile(null);
+            setPreview('');
+            setFileError('Please choose a JPG, PNG, or WEBP image');
             return;
         }
         if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+            setPhotoFile(null);
+            setPreview('');
             setFileError(`Image must be smaller than ${MAX_IMAGE_MB} MB`);
             return;
         }
@@ -171,6 +176,7 @@ export default function EmployeeForm() {
                 };
 
             const saved = id ? await updateEmployee(id, payload) : await createEmployee(payload);
+            if (saved.documentId === user?.employee?.documentId) await refreshProfile();
             navigate(`/employees/${saved.documentId}`);
         } catch (err) {
             setServerError(getErrorMessage(err));
@@ -183,7 +189,13 @@ export default function EmployeeForm() {
         <div className="mx-auto max-w-4xl space-y-6">
             <PageHeading
                 title={id ? (isSelfEdit ? 'Edit my profile' : 'Edit employee') : 'Add employee'}
-                description={id ? 'Update employee profile details.' : 'Add a new person to your organization.'}
+                description={
+                    id
+                        ? isSelfEdit
+                            ? 'Update your first name, last name, phone, and profile photo.'
+                            : 'Update employee profile details.'
+                        : 'Add a new person to your organization.'
+                }
             />
 
             <form onSubmit={handleSubmit(onSubmit)} className="app-card space-y-6 p-5 sm:p-7">
@@ -204,10 +216,13 @@ export default function EmployeeForm() {
                         />
                     )}
                     <div>
-                        <label className="mb-1 block text-sm font-medium text-slate-700">Profile photo</label>
+                        <label htmlFor="profile-photo" className="mb-1 block text-sm font-medium text-slate-700">
+                            Profile photo
+                        </label>
                         <input
+                            id="profile-photo"
                             type="file"
-                            accept="image/*"
+                            accept=".jpg,.jpeg,.png,.webp"
                             onChange={handleFileChange}
                             className="block text-sm text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
                         />

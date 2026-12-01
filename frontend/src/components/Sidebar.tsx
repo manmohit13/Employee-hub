@@ -1,6 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import type { RoleName } from '../types';
+import Avatar from './Avatar';
 
 interface NavItem {
   to: string;
@@ -94,9 +95,12 @@ export default function Sidebar() {
       </nav>
       <div className="mt-auto hidden border-t border-white/10 p-4 md:block">
         <div className="flex items-center gap-3 rounded-xl bg-white/5 p-3">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-indigo-500/20 text-xs font-semibold text-indigo-200">
-            {(user?.employee?.firstName?.[0] ?? user?.username?.[0] ?? 'U').toUpperCase()}
-          </span>
+          <Avatar
+            photo={user?.employee?.photo}
+            firstName={user?.employee?.firstName ?? user?.username}
+            lastName={user?.employee?.lastName}
+            size={36}
+          />
           <div className="min-w-0">
             <p className="truncate text-sm font-medium text-white">
               {user?.employee?.firstName ?? user?.username}

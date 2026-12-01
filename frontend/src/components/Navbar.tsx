@@ -1,4 +1,6 @@
+import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import Avatar from './Avatar';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
@@ -16,11 +18,28 @@ export default function Navbar() {
         </p>
       </div>
       <div className="flex items-center gap-2 sm:gap-3">
+        {user?.employee ? (
+          <Link
+            to={`/employees/${user.employee.documentId}/edit`}
+            aria-label="Edit my profile"
+            title="Edit my profile"
+            className="flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1 pl-1 pr-3 text-xs font-semibold text-slate-700 transition hover:bg-slate-50"
+          >
+            <Avatar
+              photo={user.employee.photo}
+              firstName={user.employee.firstName}
+              lastName={user.employee.lastName}
+              size={32}
+            />
+            <span className="hidden sm:inline">My profile</span>
+          </Link>
+        ) : (
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-xs font-semibold text-white">
+            {(user?.username?.[0] ?? 'U').toUpperCase()}
+          </span>
+        )}
         <span className="hidden rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 sm:inline-flex">
           {user?.role?.name ?? 'No role'}
-        </span>
-        <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-xs font-semibold text-white sm:hidden">
-          {(user?.employee?.firstName?.[0] ?? user?.username?.[0] ?? 'U').toUpperCase()}
         </span>
         <button
           onClick={logout}
