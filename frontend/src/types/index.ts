@@ -4,7 +4,21 @@ export interface Role {
   id: number;
   name: RoleName;
 }
+export interface ManagedUser {
+  id: number;
+  username: string;
+  email: string;
+  blocked: boolean;
+  role: Role | null;
+  employee: { documentId: string; firstName: string; lastName: string } | null;
+}
 
+export interface UnlinkedEmployee {
+  documentId: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
 export interface MediaFile {
   id: number;
   documentId: string;
@@ -34,7 +48,7 @@ export interface Employee {
   designation: string;
   salary?: number | null; // hidden by the API for the Employee role
   joiningDate: string; // YYYY-MM-DD
-employmentStatus: 'active' | 'inactive';
+  employmentStatus: 'active' | 'inactive';
   photo?: MediaFile | null;
   department?: Department | null;
   user?: User | null;
@@ -48,7 +62,7 @@ export interface Attendance {
   date: string; // YYYY-MM-DD
   checkIn?: string | null; // ISO datetime
   checkOut?: string | null;
- attendanceStatus: AttendanceStatus;
+  attendanceStatus: AttendanceStatus;
   employee?: Employee | null;
 }
 

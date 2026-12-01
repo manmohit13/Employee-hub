@@ -488,7 +488,7 @@ export interface ApiAttendanceAttendance extends Struct.CollectionTypeSchema {
     singularName: 'attendance';
   };
   options: {
-    draftAndPublish: true;
+    draftAndPublish: false;
   };
   attributes: {
     attendanceStatus: Schema.Attribute.Enumeration<

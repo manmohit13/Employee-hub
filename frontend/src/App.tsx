@@ -14,6 +14,7 @@ import Placeholder from './pages/Placeholder';
 import Unauthorized from './pages/Unauthorized';
 import NotFound from './pages/NotFound';
 import Attendance from './pages/attendance/Attendance';
+import UsersRoles from './pages/users/UsersRoles';
 
 export default function App() {
   return (
@@ -40,7 +41,7 @@ export default function App() {
           <Route path="attendance" element={<Attendance />} />
 
           <Route element={<RoleRoute allowedRoles={['Admin']} />}>
-            <Route path="users" element={<Placeholder title="Users & Roles" />} />
+           <Route path="users" element={<UsersRoles />} />
           </Route>
 
           <Route path="unauthorized" element={<Unauthorized />} />

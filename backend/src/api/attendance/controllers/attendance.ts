@@ -112,12 +112,19 @@ export default factories.createCoreController(
         const user = await getCurrentUser(strapi, ctx);
 
         if (user && isEmployee(user)) {
+          const employee = await findMyEmployee(user.id);
+          if (!employee) {
+            return ctx.badRequest(
+              'No employee profile is linked to your account. Please contact HR.'
+            );
+          }
+
           ctx.query = {
             ...ctx.query,
             filters: {
               $and: [
                 ctx.query.filters ?? {},
-                { employee: { user: { id: { $eq: user.id } } } },
+                { employee: { documentId: { $eq: employee.documentId } } },
               ],
             },
           };
@@ -131,10 +138,15 @@ export default factories.createCoreController(
         const user = await getCurrentUser(strapi, ctx);
 
         if (user && isEmployee(user)) {
+          const employee = await findMyEmployee(user.id);
+          if (!employee) {
+            return ctx.forbidden('You can only view your own attendance');
+          }
+
           const own = await strapi.documents(ATTENDANCE_UID).findFirst({
             filters: {
               documentId: { $eq: ctx.params.id },
-              employee: { user: { id: { $eq: user.id } } },
+              employee: { documentId: { $eq: employee.documentId } },
             },
           });
           if (!own) return ctx.forbidden('You can only view your own attendance');
