@@ -7,9 +7,10 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
       <div>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
-          Employee Hub
-        </p>
+        <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+          <img src="/Employee-hub-logo.png" alt="" className="h-5 w-5 object-contain" />
+          <span>Employee Hub</span>
+        </div>
         <p className="mt-1 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
           Welcome back, {name}
         </p>

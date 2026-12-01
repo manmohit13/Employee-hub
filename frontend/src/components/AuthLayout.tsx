@@ -140,9 +140,11 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
         <section className="flex min-w-0 flex-col px-6 py-7 sm:px-10 sm:py-9 lg:px-10 xl:px-14">
           <header className="flex items-center justify-between gap-4">
             <Link to="/login" className="flex items-center gap-3" aria-label="Employee Hub sign in">
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-indigo-600 text-lg font-bold text-white shadow-lg shadow-indigo-600/20">
-                H
-              </span>
+              <img
+                src="/Employee-hub-logo.png"
+                alt=""
+                className="h-10 w-10 object-contain"
+              />
               <span className="text-base font-semibold tracking-tight text-slate-900">
                 Employee Hub
               </span>

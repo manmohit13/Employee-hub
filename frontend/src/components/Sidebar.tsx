@@ -60,8 +60,8 @@ export default function Sidebar() {
   return (
     <aside className="w-full shrink-0 bg-slate-950 text-slate-200 md:sticky md:top-0 md:flex md:h-screen md:w-64 md:flex-col">
       <div className="flex items-center gap-3 px-4 py-4 sm:px-6 md:py-7">
-        <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-blue-500 text-lg font-bold text-white shadow-lg shadow-indigo-950/30">
-          H
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white p-1.5 shadow-lg shadow-indigo-950/30">
+          <img src="/Employee-hub-logo.png" alt="" className="h-full w-full object-contain" />
         </span>
         <div>
           <p className="font-semibold tracking-tight text-white">Employee Hub</p>
