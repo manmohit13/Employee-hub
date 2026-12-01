@@ -1,6 +1,11 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { TOKEN_KEY } from '../api/axiosClient';
-import { fetchProfile, loginRequest, registerRequest } from '../api/auth.api';
+import {
+  fetchProfile,
+  loginRequest,
+  registerRequest,
+  type RegistrationData,
+} from '../api/auth.api';
 import { AuthContext } from './authContext';
 import type { RoleName, User } from '../types';
 
@@ -46,8 +51,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     await completeLogin(jwt);
   };
 
-  const register = async (username: string, email: string, password: string) => {
-    const { jwt } = await registerRequest(username, email, password);
+  const register = async (data: RegistrationData) => {
+    const { jwt } = await registerRequest(data);
     await completeLogin(jwt);
   };
 
