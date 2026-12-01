@@ -15,8 +15,7 @@ import type { Attendance, Employee, Pagination as PaginationMeta } from '../../t
 import { formatDate, formatTime, todayString, workedDuration } from '../../utils/datetime';
 import AttendanceForm from './AttendanceForm';
 
-const inputClass =
-    'rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500';
+const inputClass = 'app-input w-auto';
 
 interface Summary {
     present: number;
@@ -51,7 +50,6 @@ export default function TeamAttendance() {
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<Attendance | null>(null);
 
-    // Active employees for the filter and the form
     // Active employees for the filter and the form
     useEffect(() => {
         getEmployeeOptions()
@@ -154,19 +152,19 @@ export default function TeamAttendance() {
     ];
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             {/* Today's summary */}
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
                 {cards.map((card) => (
-                    <div key={card.label} className="rounded-xl bg-white p-4 shadow">
-                        <p className="text-xs text-slate-500">{card.label} today</p>
-                        <p className={`text-2xl font-bold ${card.color}`}>{card.value ?? '-'}</p>
+                    <div key={card.label} className="app-card p-4 sm:p-5">
+                        <p className="text-xs font-medium text-slate-500">{card.label} today</p>
+                        <p className={`mt-2 text-2xl font-semibold tracking-tight ${card.color}`}>{card.value ?? '-'}</p>
                     </div>
                 ))}
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap items-end gap-3 rounded-xl bg-white p-4 shadow">
+            <div className="app-card flex flex-wrap items-end gap-3 p-4">
                 <div>
                     <label className="mb-1 block text-xs text-slate-500">From</label>
                     <input
@@ -222,81 +220,86 @@ export default function TeamAttendance() {
                     <option value={10}>10 per page</option>
                     <option value={20}>20 per page</option>
                 </select>
-                <button onClick={clearFilters} className="pb-2 text-sm text-indigo-600 hover:underline">
+                <button onClick={clearFilters} className="rounded-lg px-2 py-2.5 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50">
                     Reset to today
                 </button>
                 <button
                     onClick={openCreate}
-                    className="ml-auto rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
+                    className="app-button-primary ml-auto"
                 >
                     + Add record
                 </button>
             </div>
 
             {message && (
-                <div className="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+                <div className="app-alert-success flex items-center justify-between">
                     {message}
                     <button onClick={() => setMessage('')} aria-label="Dismiss">
                         ✕
                     </button>
                 </div>
             )}
-            {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+            {error && <div className="app-alert-error">{error}</div>}
 
             {/* Table */}
-            <div className="overflow-x-auto rounded-xl bg-white shadow">
-                <table className="w-full text-left text-sm">
-                    <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                        <tr>
-                            <th className="px-4 py-3 font-medium">Employee</th>
-                            <th className="px-4 py-3 font-medium">Date</th>
-                            <th className="px-4 py-3 font-medium">Check in</th>
-                            <th className="px-4 py-3 font-medium">Check out</th>
-                            <th className="px-4 py-3 font-medium">Hours</th>
-                            <th className="px-4 py-3 font-medium">Status</th>
-                            <th className="px-4 py-3 text-right font-medium">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody className={loading ? 'opacity-50' : ''}>
-                        {!loading && records.length === 0 && (
+            <div className="app-card overflow-hidden">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[880px] text-left text-sm">
+                        <thead className="app-table-header">
                             <tr>
-                                <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
-                                    No attendance records found.
-                                </td>
+                                <th className="px-4 py-3 font-medium">Employee</th>
+                                <th className="px-4 py-3 font-medium">Date</th>
+                                <th className="px-4 py-3 font-medium">Check in</th>
+                                <th className="px-4 py-3 font-medium">Check out</th>
+                                <th className="px-4 py-3 font-medium">Hours</th>
+                                <th className="px-4 py-3 font-medium">Status</th>
+                                <th className="px-4 py-3 text-right font-medium">Actions</th>
                             </tr>
-                        )}
-                        {records.map((record) => (
-                            <tr key={record.documentId} className="border-b border-slate-100 last:border-0">
-                                <td className="px-4 py-3">
-                                    <p className="font-medium text-slate-800">
-                                        {record.employee?.firstName} {record.employee?.lastName}
-                                    </p>
-                                    <p className="text-xs text-slate-500">{record.employee?.designation}</p>
-                                </td>
-                                <td className="px-4 py-3">{formatDate(record.date)}</td>
-                                <td className="px-4 py-3">{formatTime(record.checkIn)}</td>
-                                <td className="px-4 py-3">{formatTime(record.checkOut)}</td>
-                                <td className="px-4 py-3">{workedDuration(record.checkIn, record.checkOut)}</td>
-                                <td className="px-4 py-3">
-                                    <AttendanceBadge status={record.attendanceStatus} />
-                                </td>
-                                <td className="px-4 py-3 text-right whitespace-nowrap">
-                                    <button
-                                        onClick={() => openEdit(record)}
-                                        className="mr-3 text-indigo-600 hover:underline"
-                                    >
-                                        Edit
-                                    </button>
-                                    {canDelete && (
-                                        <button onClick={() => handleDelete(record)} className="text-red-600 hover:underline">
-                                            Delete
+                        </thead>
+                        <tbody className={loading ? 'opacity-50' : ''}>
+                            {!loading && records.length === 0 && (
+                                <tr>
+                                    <td colSpan={7} className="px-4 py-8 text-center text-slate-500">
+                                        No attendance records found.
+                                    </td>
+                                </tr>
+                            )}
+                            {records.map((record) => (
+                                <tr key={record.documentId} className="app-table-row">
+                                    <td className="px-4 py-3">
+                                        <p className="font-medium text-slate-800">
+                                            {record.employee?.firstName} {record.employee?.lastName}
+                                        </p>
+                                        <p className="text-xs text-slate-500">{record.employee?.designation}</p>
+                                    </td>
+                                    <td className="px-4 py-3">{formatDate(record.date)}</td>
+                                    <td className="px-4 py-3">{formatTime(record.checkIn)}</td>
+                                    <td className="px-4 py-3">{formatTime(record.checkOut)}</td>
+                                    <td className="px-4 py-3">{workedDuration(record.checkIn, record.checkOut)}</td>
+                                    <td className="px-4 py-3">
+                                        <AttendanceBadge status={record.attendanceStatus} />
+                                    </td>
+                                    <td className="whitespace-nowrap px-4 py-3 text-right">
+                                        <button
+                                            onClick={() => openEdit(record)}
+                                            className="mr-3 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
+                                        >
+                                            Edit
                                         </button>
-                                    )}
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
+                                        {canDelete && (
+                                            <button
+                                                onClick={() => handleDelete(record)}
+                                                className="text-sm font-semibold text-rose-600 transition hover:text-rose-800"
+                                            >
+                                                Delete
+                                            </button>
+                                        )}
+                                    </td>
+                                </tr>
+                            ))}
+                        </tbody>
+                    </table>
+                </div>
 
                 {meta && (
                     <Pagination

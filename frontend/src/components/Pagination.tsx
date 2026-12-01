@@ -20,16 +20,17 @@ export default function Pagination({ page, pageCount, total, pageSize, onPageCha
 
   const from = (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, total);
-  const buttonBase = 'rounded-lg border px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40';
+  const buttonBase =
+    'rounded-xl border px-3 py-1.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-40';
 
   return (
-    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-3 border-t border-slate-200 px-4 py-4 sm:flex-row">
       <p className="text-sm text-slate-600">
         Showing {from}-{to} of {total}
       </p>
       <div className="flex items-center gap-1">
         <button
-          className={`${buttonBase} border-slate-300 hover:bg-slate-100`}
+          className={`${buttonBase} border-slate-200 text-slate-600 hover:bg-slate-50`}
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
         >
@@ -41,15 +42,15 @@ export default function Pagination({ page, pageCount, total, pageSize, onPageCha
             onClick={() => onPageChange(number)}
             className={`${buttonBase} ${
               number === page
-                ? 'border-indigo-600 bg-indigo-600 text-white'
-                : 'border-slate-300 hover:bg-slate-100'
+                ? 'border-indigo-600 bg-indigo-600 text-white shadow-sm shadow-indigo-200'
+                : 'border-slate-200 text-slate-600 hover:bg-slate-50'
             }`}
           >
             {number}
           </button>
         ))}
         <button
-          className={`${buttonBase} border-slate-300 hover:bg-slate-100`}
+          className={`${buttonBase} border-slate-200 text-slate-600 hover:bg-slate-50`}
           disabled={page >= pageCount}
           onClick={() => onPageChange(page + 1)}
         >

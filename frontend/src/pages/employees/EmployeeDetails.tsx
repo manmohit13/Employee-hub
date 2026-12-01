@@ -36,7 +36,7 @@ export default function EmployeeDetails() {
   }, [id]);
 
   if (loading) return <p className="text-slate-500">Loading...</p>;
-  if (error) return <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>;
+  if (error) return <div className="app-alert-error">{error}</div>;
   if (!employee) return <p className="text-slate-500">Employee not found.</p>;
 
   const isOwnProfile = user?.employee?.documentId === employee.documentId;
@@ -72,57 +72,57 @@ export default function EmployeeDetails() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-4">
-      <Link to="/employees" className="text-sm text-indigo-600 hover:underline">
-        ← Back to employees
+    <div className="mx-auto max-w-4xl space-y-6">
+      <Link
+        to="/employees"
+        className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 transition hover:text-indigo-700"
+      >
+        <span aria-hidden="true">←</span> Back to employees
       </Link>
 
-      <div className="rounded-xl bg-white p-6 shadow">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <Avatar
-              photo={employee.photo}
-              firstName={employee.firstName}
-              lastName={employee.lastName}
-              size={80}
-            />
-            <div>
-              <h2 className="text-xl font-semibold text-slate-800">
-                {employee.firstName} {employee.lastName}
-              </h2>
-              <p className="text-sm text-slate-500">{employee.designation}</p>
+      <section className="app-card overflow-hidden">
+        <div className="h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-sky-400" />
+        <div className="p-5 sm:p-7">
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Avatar
+                photo={employee.photo}
+                firstName={employee.firstName}
+                lastName={employee.lastName}
+                size={80}
+              />
+              <div>
+                <h2 className="text-2xl font-semibold tracking-tight text-slate-900">
+                  {employee.firstName} {employee.lastName}
+                </h2>
+                <p className="text-sm text-slate-500">{employee.designation}</p>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              {canEdit && (
+                <Link to={`/employees/${employee.documentId}/edit`} className="app-button-primary">
+                  Edit
+                </Link>
+              )}
+              {canDelete && (
+                <button onClick={handleDelete} className="app-button-danger">
+                  Delete
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="flex gap-2">
-            {canEdit && (
-              <Link
-                to={`/employees/${employee.documentId}/edit`}
-                className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-              >
-                Edit
-              </Link>
-            )}
-            {canDelete && (
-              <button
-                onClick={handleDelete}
-                className="rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50"
-              >
-                Delete
-              </button>
-            )}
-          </div>
+          <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
+            {details.map((item) => (
+              <div key={item.label} className="rounded-xl bg-slate-50 p-4">
+                <dt className="text-slate-500">{item.label}</dt>
+                <dd className="mt-1 font-medium text-slate-900">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-
-        <dl className="grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-          {details.map((item) => (
-            <div key={item.label}>
-              <dt className="text-slate-500">{item.label}</dt>
-              <dd className="font-medium text-slate-800">{item.value}</dd>
-            </div>
-          ))}
-        </dl>
-      </div>
+      </section>
     </div>
   );
 }

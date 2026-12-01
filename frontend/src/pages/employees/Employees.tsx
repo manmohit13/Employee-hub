@@ -4,13 +4,13 @@ import { getErrorMessage } from '../../api/axiosClient';
 import { getDepartments } from '../../api/department.api';
 import { deleteEmployee, getEmployees } from '../../api/employee.api';
 import Avatar from '../../components/Avatar';
+import PageHeading from '../../components/PageHeading';
 import Pagination from '../../components/Pagination';
 import { useAuth } from '../../hooks/useAuth';
 import { useDebounce } from '../../hooks/useDebounce';
 import type { Department, Employee, Pagination as PaginationMeta } from '../../types';
 
-const inputClass =
-  'rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500';
+const inputClass = 'app-input';
 
 export default function Employees() {
   const { hasRole } = useAuth();
@@ -89,21 +89,21 @@ export default function Employees() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold text-slate-800">Employees</h2>
-        {canManage && (
-          <Link
-            to="/employees/new"
-            className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-          >
-            + Add employee
-          </Link>
-        )}
-      </div>
+    <div className="space-y-6">
+      <PageHeading
+        title="Employees"
+        description="Browse and manage your organization's employee directory."
+        actions={
+          canManage && (
+            <Link to="/employees/new" className="app-button-primary">
+              <span aria-hidden="true">+</span> Add employee
+            </Link>
+          )
+        }
+      />
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-3 rounded-xl bg-white p-4 shadow">
+      <div className="app-card flex flex-wrap items-center gap-3 p-4">
         <input
           type="search"
           value={search}
@@ -165,94 +165,96 @@ export default function Employees() {
       </div>
 
       {message && (
-        <div className="flex items-center justify-between rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+        <div className="app-alert-success flex items-center justify-between">
           {message}
           <button onClick={() => setMessage('')} aria-label="Dismiss">
             ✕
           </button>
         </div>
       )}
-      {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="app-alert-error">{error}</div>}
 
       {/* Table */}
-      <div className="overflow-x-auto rounded-xl bg-white shadow">
-        <table className="w-full text-left text-sm">
-          <thead className="border-b border-slate-200 bg-slate-50 text-slate-600">
-            <tr>
-              <th className="px-4 py-3 font-medium">Employee</th>
-              <th className="px-4 py-3 font-medium">Designation</th>
-              <th className="px-4 py-3 font-medium">Department</th>
-              <th className="px-4 py-3 font-medium">Status</th>
-              <th className="px-4 py-3 text-right font-medium">Actions</th>
-            </tr>
-          </thead>
-          <tbody className={loading ? 'opacity-50' : ''}>
-            {!loading && employees.length === 0 && (
+      <div className="app-card overflow-hidden">
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[780px] text-left text-sm">
+            <thead className="app-table-header">
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-slate-500">
-                  No employees found.
-                </td>
+                <th className="px-4 py-3 font-medium">Employee</th>
+                <th className="px-4 py-3 font-medium">Designation</th>
+                <th className="px-4 py-3 font-medium">Department</th>
+                <th className="px-4 py-3 font-medium">Status</th>
+                <th className="px-4 py-3 text-right font-medium">Actions</th>
               </tr>
-            )}
+            </thead>
+            <tbody className={loading ? 'opacity-50' : ''}>
+              {!loading && employees.length === 0 && (
+                <tr>
+                  <td colSpan={5} className="px-4 py-10 text-center text-slate-500">
+                    No employees found.
+                  </td>
+                </tr>
+              )}
 
-            {employees.map((employee) => (
-              <tr key={employee.documentId} className="border-b border-slate-100 last:border-0">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <Avatar
-                      photo={employee.photo}
-                      firstName={employee.firstName}
-                      lastName={employee.lastName}
-                    />
-                    <div>
-                      <p className="font-medium text-slate-800">
-                        {employee.firstName} {employee.lastName}
-                      </p>
-                      <p className="text-xs text-slate-500">{employee.email}</p>
+              {employees.map((employee) => (
+                <tr key={employee.documentId} className="app-table-row">
+                  <td className="px-4 py-3">
+                    <div className="flex items-center gap-3">
+                      <Avatar
+                        photo={employee.photo}
+                        firstName={employee.firstName}
+                        lastName={employee.lastName}
+                      />
+                      <div>
+                        <p className="font-medium text-slate-900">
+                          {employee.firstName} {employee.lastName}
+                        </p>
+                        <p className="text-xs text-slate-500">{employee.email}</p>
+                      </div>
                     </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3 text-slate-700">{employee.designation}</td>
-                <td className="px-4 py-3 text-slate-700">{employee.department?.name ?? '-'}</td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-xs font-medium ${
-                      employee.employmentStatus === 'active'
-                        ? 'bg-green-100 text-green-700'
-                        : 'bg-slate-200 text-slate-600'
-                    }`}
-                  >
-                    {employee.employmentStatus}
-                  </span>
-                </td>
-                <td className="px-4 py-3 text-right whitespace-nowrap">
-                  <Link
-                    to={`/employees/${employee.documentId}`}
-                    className="mr-3 text-slate-700 hover:underline"
-                  >
-                    View
-                  </Link>
-                  {canManage && (
+                  </td>
+                  <td className="px-4 py-3 text-slate-700">{employee.designation}</td>
+                  <td className="px-4 py-3 text-slate-700">{employee.department?.name ?? '-'}</td>
+                  <td className="px-4 py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${
+                        employee.employmentStatus === 'active'
+                          ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'
+                          : 'bg-slate-100 text-slate-600'
+                      }`}
+                    >
+                      {employee.employmentStatus}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right">
+                    <Link
+                      to={`/employees/${employee.documentId}`}
+                      className="mr-3 text-sm font-semibold text-slate-600 transition hover:text-indigo-600"
+                    >
+                      View
+                    </Link>
+                    {canManage && (
                     <Link
                       to={`/employees/${employee.documentId}/edit`}
-                      className="mr-3 text-indigo-600 hover:underline"
+                      className="mr-3 text-sm font-semibold text-indigo-600 transition hover:text-indigo-800"
                     >
                       Edit
                     </Link>
-                  )}
-                  {canDelete && (
-                    <button
-                      onClick={() => handleDelete(employee)}
-                      className="text-red-600 hover:underline"
-                    >
-                      Delete
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                    )}
+                    {canDelete && (
+                      <button
+                        onClick={() => handleDelete(employee)}
+                        className="text-sm font-semibold text-rose-600 transition hover:text-rose-800"
+                      >
+                        Delete
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
 
         {meta && (
           <Pagination

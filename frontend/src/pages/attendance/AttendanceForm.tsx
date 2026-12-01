@@ -27,7 +27,7 @@ interface FormValues {
 }
 
 const selectClass =
-  'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100';
+  'app-input disabled:bg-slate-100';
 
 export default function AttendanceForm({
   record,
@@ -84,7 +84,7 @@ export default function AttendanceForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
       {serverError && (
-        <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</div>
+        <div className="app-alert-error">{serverError}</div>
       )}
 
       <div>
@@ -157,14 +157,14 @@ export default function AttendanceForm({
         <button
           type="button"
           onClick={onCancel}
-          className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+          className="app-button-secondary"
         >
           Cancel
         </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+          className="app-button-primary"
         >
           {isSubmitting ? 'Saving...' : isEdit ? 'Save changes' : 'Add record'}
         </button>

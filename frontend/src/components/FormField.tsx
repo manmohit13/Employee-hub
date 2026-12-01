@@ -7,16 +7,23 @@ interface FormFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   error?: FieldError;
 }
 
-export default function FormField({ label, registration, error, ...inputProps }: FormFieldProps) {
+export default function FormField({
+  label,
+  registration,
+  error,
+  className,
+  ...inputProps
+}: FormFieldProps) {
   return (
     <div>
       <label className="mb-1 block text-sm font-medium text-slate-700">{label}</label>
       <input
         {...registration}
         {...inputProps}
-        className={`w-full rounded-lg border px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500 ${
-          error ? 'border-red-400' : 'border-slate-300'
-        }`}
+        className={
+          className ??
+          `app-input ${error ? 'border-rose-300 focus:border-rose-400 focus:ring-rose-100' : ''}`
+        }
       />
       {error && <p className="mt-1 text-xs text-red-600">{error.message}</p>}
     </div>

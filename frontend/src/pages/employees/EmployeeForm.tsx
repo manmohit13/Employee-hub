@@ -12,13 +12,13 @@ import {
 } from '../../api/employee.api';
 import Avatar from '../../components/Avatar';
 import FormField from '../../components/FormField';
+import PageHeading from '../../components/PageHeading';
 import { useAuth } from '../../hooks/useAuth';
 import type { Department, MediaFile } from '../../types';
 
 const MAX_IMAGE_MB = 2;
 
-const selectClass =
-    'w-full rounded-lg border border-slate-300 px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-indigo-500';
+const selectClass = 'app-input';
 
 interface FormValues {
     firstName: string;
@@ -180,14 +180,15 @@ export default function EmployeeForm() {
     if (loading) return <p className="text-slate-500">Loading...</p>;
 
     return (
-        <div className="mx-auto max-w-3xl">
-            <h2 className="mb-4 text-xl font-semibold text-slate-800">
-                {id ? (isSelfEdit ? 'Edit my profile' : 'Edit employee') : 'Add employee'}
-            </h2>
+        <div className="mx-auto max-w-4xl space-y-6">
+            <PageHeading
+                title={id ? (isSelfEdit ? 'Edit my profile' : 'Edit employee') : 'Add employee'}
+                description={id ? 'Update employee profile details.' : 'Add a new person to your organization.'}
+            />
 
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-5 rounded-xl bg-white p-6 shadow">
+            <form onSubmit={handleSubmit(onSubmit)} className="app-card space-y-6 p-5 sm:p-7">
                 {serverError && (
-                    <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{serverError}</div>
+                    <div className="app-alert-error">{serverError}</div>
                 )}
 
                 {/* Photo */}
@@ -208,7 +209,7 @@ export default function EmployeeForm() {
                             type="file"
                             accept="image/*"
                             onChange={handleFileChange}
-                            className="block text-sm text-slate-600 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:text-indigo-700 hover:file:bg-indigo-100"
+                            className="block text-sm text-slate-600 file:mr-3 file:rounded-xl file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-medium file:text-indigo-700 hover:file:bg-indigo-100"
                         />
                         {fileError && <p className="mt-1 text-xs text-red-600">{fileError}</p>}
                         <p className="mt-1 text-xs text-slate-500">JPG, PNG or WEBP, up to {MAX_IMAGE_MB} MB</p>
@@ -287,14 +288,14 @@ export default function EmployeeForm() {
                 <div className="flex justify-end gap-2">
                     <Link
                         to={id ? `/employees/${id}` : '/employees'}
-                        className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100"
+                        className="app-button-secondary"
                     >
                         Cancel
                     </Link>
                     <button
                         type="submit"
                         disabled={isSubmitting}
-                        className="rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-60"
+                        className="app-button-primary"
                     >
                         {isSubmitting ? 'Saving...' : id ? 'Save changes' : 'Create employee'}
                     </button>

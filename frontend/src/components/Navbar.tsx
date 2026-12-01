@@ -2,19 +2,31 @@ import { useAuth } from '../hooks/useAuth';
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const name = user?.employee?.firstName ?? user?.username;
 
   return (
-    <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
-      <h1 className="text-lg font-semibold text-slate-800">Welcome, {user?.username}</h1>
-      <div className="flex items-center gap-3">
-        <span className="rounded-full bg-indigo-100 px-3 py-1 text-xs font-semibold text-indigo-700">
+    <header className="sticky top-0 z-20 flex min-h-[76px] items-center justify-between gap-4 border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur sm:px-6 lg:px-8">
+      <div>
+        <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-indigo-600">
+          Employee Hub
+        </p>
+        <p className="mt-1 text-base font-semibold tracking-tight text-slate-900 sm:text-lg">
+          Welcome back, {name}
+        </p>
+      </div>
+      <div className="flex items-center gap-2 sm:gap-3">
+        <span className="hidden rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 sm:inline-flex">
           {user?.role?.name ?? 'No role'}
+        </span>
+        <span className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-indigo-500 to-blue-500 text-xs font-semibold text-white sm:hidden">
+          {(user?.employee?.firstName?.[0] ?? user?.username?.[0] ?? 'U').toUpperCase()}
         </span>
         <button
           onClick={logout}
-          className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-100"
+          className="app-button-secondary px-3 py-2"
         >
-          Logout
+          <span className="hidden sm:inline">Sign out</span>
+          <span className="sm:hidden">Exit</span>
         </button>
       </div>
     </header>

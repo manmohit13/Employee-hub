@@ -89,7 +89,7 @@ export default function MyAttendance() {
 
   if (!employeeId) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+      <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
         Your account is not linked to an employee profile yet, so attendance is not available. Please
         ask HR to link it.
       </div>
@@ -97,10 +97,11 @@ export default function MyAttendance() {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       {/* Check in / out card */}
-      <div className="flex flex-col items-center gap-3 rounded-xl bg-white p-6 text-center shadow">
-        <p className="text-sm text-slate-500">
+      <section className="app-card relative flex flex-col items-center gap-3 overflow-hidden p-6 text-center sm:p-8">
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-sky-400" />
+        <p className="text-sm font-medium text-slate-500">
           {now.toLocaleDateString(undefined, {
             weekday: 'long',
             day: 'numeric',
@@ -108,7 +109,7 @@ export default function MyAttendance() {
             year: 'numeric',
           })}
         </p>
-        <p className="text-4xl font-bold tabular-nums text-slate-800">
+        <p className="text-4xl font-semibold tabular-nums tracking-tight text-slate-950 sm:text-5xl">
           {now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
         </p>
 
@@ -116,7 +117,7 @@ export default function MyAttendance() {
           <button
             onClick={() => runAction(checkIn)}
             disabled={actionLoading}
-            className="rounded-lg bg-green-600 px-8 py-3 font-medium text-white hover:bg-green-700 disabled:opacity-60"
+            className="app-button-primary min-w-36"
           >
             {actionLoading ? 'Please wait...' : 'Check in'}
           </button>
@@ -131,7 +132,7 @@ export default function MyAttendance() {
             <button
               onClick={() => runAction(checkOut)}
               disabled={actionLoading}
-              className="rounded-lg bg-red-600 px-8 py-3 font-medium text-white hover:bg-red-700 disabled:opacity-60"
+              className="app-button-secondary min-w-36"
             >
               {actionLoading ? 'Please wait...' : 'Check out'}
             </button>
@@ -144,14 +145,14 @@ export default function MyAttendance() {
             {workedDuration(today.checkIn, today.checkOut)})
           </p>
         )}
-      </div>
+      </section>
 
-      {error && <div className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">{error}</div>}
+      {error && <div className="app-alert-error">{error}</div>}
 
       {/* History */}
-      <div className="rounded-xl bg-white shadow">
+      <section className="app-card overflow-hidden">
         <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3">
-          <h3 className="font-semibold text-slate-800">My history</h3>
+          <h3 className="font-semibold text-slate-900">My history</h3>
           <input
             type="month"
             value={month}
@@ -159,13 +160,13 @@ export default function MyAttendance() {
               setMonth(event.target.value);
               setPage(1);
             }}
-            className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm"
+            className="app-input w-auto py-2"
           />
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-slate-600">
+          <table className="w-full min-w-[620px] text-left text-sm">
+            <thead className="app-table-header">
               <tr>
                 <th className="px-4 py-3 font-medium">Date</th>
                 <th className="px-4 py-3 font-medium">Check in</th>
@@ -183,7 +184,7 @@ export default function MyAttendance() {
                 </tr>
               )}
               {records.map((record) => (
-                <tr key={record.documentId} className="border-t border-slate-100">
+                <tr key={record.documentId} className="app-table-row">
                   <td className="px-4 py-3 text-slate-800">{formatDate(record.date)}</td>
                   <td className="px-4 py-3">{formatTime(record.checkIn)}</td>
                   <td className="px-4 py-3">{formatTime(record.checkOut)}</td>
@@ -206,7 +207,7 @@ export default function MyAttendance() {
             onPageChange={setPage}
           />
         )}
-      </div>
+      </section>
     </div>
   );
 }
