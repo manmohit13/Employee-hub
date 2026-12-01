@@ -89,3 +89,14 @@ export const getEmployeeOptions = () =>
       },
     })
     .then((res) => res.data.data);
+
+    export const getRecentEmployees = (limit = 5) =>
+  api
+    .get<StrapiList<Employee>>('/employees', {
+      params: {
+        populate: POPULATE,
+        sort: ['createdAt:desc'],
+        pagination: { page: 1, pageSize: limit },
+      },
+    })
+    .then((res) => res.data.data);

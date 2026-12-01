@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { TOKEN_KEY } from '../api/axiosClient';
+import { SESSION_EXPIRED_EVENT, TOKEN_KEY } from '../api/axiosClient';
 import {
   fetchProfile,
   loginRequest,
@@ -16,10 +16,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   // Restore the session after a page refresh
   useEffect(() => {
-    if (!localStorage.getItem(TOKEN_KEY)) {
-      setLoading(false);
-      return;
-    }
+    if (!localStorage.getItem(TOKEN_KEY)) return;
 
     let cancelled = false;
     fetchProfile()
@@ -34,6 +31,18 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // Any API call that comes back 401 ends the session
+  useEffect(() => {
+    const handleExpired = () => {
+      localStorage.removeItem(TOKEN_KEY);
+      sessionStorage.setItem('sessionExpired', '1');
+      setUser(null);
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleExpired);
   }, []);
 
   const completeLogin = async (jwt: string) => {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../hooks/useAuth';
 import { getErrorMessage } from '../../api/axiosClient';
@@ -16,6 +16,10 @@ interface LoginValues {
 export default function LoginPage() {
   const { login } = useAuth();
   const [serverError, setServerError] = useState('');
+  const [expired] = useState(() => sessionStorage.getItem('sessionExpired') === '1');
+  useEffect(() => {
+    sessionStorage.removeItem('sessionExpired');
+  }, []);
   const {
     register,
     handleSubmit,
@@ -38,7 +42,11 @@ export default function LoginPage() {
         <p className="text-xs font-semibold tracking-[0.2em] text-indigo-600">WELCOME BACK</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">Sign in</h1>
         <p className="mt-2 text-sm text-slate-500">Access your employee workspace.</p>
-
+        {expired && !serverError && (
+          <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
+            Your session has expired. Please sign in again.
+          </div>
+        )}
         {serverError && (
           <div
             role="alert"

@@ -2,6 +2,7 @@ import axios from 'axios';
 import qs from 'qs';
 export const API_URL: string = import.meta.env.VITE_API_URL ?? 'http://localhost:1337';
 export const TOKEN_KEY = 'jwt';
+export const SESSION_EXPIRED_EVENT = 'auth:expired';
 
 const api = axios.create({
   baseURL: `${API_URL}/api`,
@@ -22,15 +23,13 @@ api.interceptors.request.use((config) => {
 });
 
 // 2) If the token is rejected, clear it and go to the login page
+// If the token is rejected, tell the app (AuthProvider logs the user out)
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     const isAuthCall = error.config?.url?.startsWith('/auth/');
     if (error.response?.status === 401 && !isAuthCall) {
-      localStorage.removeItem(TOKEN_KEY);
-      if (window.location.pathname !== '/login') {
-        window.location.href = '/login';
-      }
+      window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
     return Promise.reject(error);
   }
