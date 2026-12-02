@@ -15,6 +15,7 @@ import Unauthorized from './pages/Unauthorized';
 import NotFound from './pages/NotFound';
 import Attendance from './pages/attendance/Attendance';
 import UsersRoles from './pages/users/UsersRoles';
+import VerifyPhone from './pages/auth/VerifyPhone';
 
 export default function App() {
   return (
@@ -23,6 +24,7 @@ export default function App() {
       <Route element={<GuestRoute />}>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/verify-phone" element={<VerifyPhone />} />
       </Route>
 
       {/* Only for logged-in users */}

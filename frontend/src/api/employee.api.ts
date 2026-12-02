@@ -20,6 +20,7 @@ export interface EmployeePayload {
    employmentStatus?: 'active' | 'inactive';
     department?: string | null; // department documentId
     photo?: string; // uploaded file documentId
+    user?: string; // linked users-permissions user documentId
 }
 
 const POPULATE = ['department', 'photo'];

@@ -1,8 +1,10 @@
 import type { Core } from '@strapi/strapi';
 import { factories } from '@strapi/strapi';
-import { getCurrentUser, isEmployee } from '../../../utils/roles';
+import { getCurrentUser, isAdmin, isEmployee, isHR } from '../../../utils/roles';
 
 const EMPLOYEE_UID = 'api::employee.employee';
+const USER_UID = 'plugin::users-permissions.user';
+const ROLE_UID = 'plugin::users-permissions.role';
 
 // An Employee-role user may only change these fields on their OWN profile
 const SELF_EDITABLE_FIELDS = ['firstName', 'lastName', 'phone', 'photo'];
@@ -10,6 +12,88 @@ const SELF_EDITABLE_FIELDS = ['firstName', 'lastName', 'phone', 'photo'];
 export default factories.createCoreController(
   EMPLOYEE_UID,
   ({ strapi }: { strapi: Core.Strapi }) => ({
+    // ---------- POST /api/employees ----------
+    async create(ctx) {
+      const selectedUserDocumentId = ctx.request.body?.data?.user;
+      if (typeof selectedUserDocumentId !== 'string' || !selectedUserDocumentId) {
+        return ctx.badRequest('Select an existing user account to link to this employee');
+      }
+
+      const actor = await getCurrentUser(strapi, ctx);
+      if (!actor || (!isAdmin(actor) && !isHR(actor))) {
+        return ctx.forbidden('Only HR or Admin can link an account to an employee profile');
+      }
+
+      const account: any = await strapi.db.query(USER_UID).findOne({
+        where: { documentId: selectedUserDocumentId },
+        populate: ['role'],
+      });
+      if (
+        !account ||
+        !account.confirmed ||
+        account.blocked ||
+        ['admin', 'hr'].includes(String(account.role?.name ?? '').toLowerCase())
+      ) {
+        return ctx.badRequest('Choose a verified, active user account');
+      }
+      if (String(ctx.request.body.data.email ?? '').trim().toLowerCase() !== account.email.toLowerCase()) {
+        return ctx.badRequest('Employee email must match the selected account email');
+      }
+
+      const employeeRole: any = await strapi.db.query(ROLE_UID).findOne({
+        where: { name: 'Employee' },
+      });
+      if (!employeeRole) {
+        return ctx.badRequest('The Employee role is not configured');
+      }
+
+      const existingLink = await strapi.db.query(EMPLOYEE_UID).findOne({
+        where: { user: { id: account.id } },
+      });
+      if (existingLink) {
+        return ctx.badRequest('That account is already linked to an employee profile');
+      }
+
+      const employeeData = ctx.request.body.data;
+      delete employeeData.user;
+      const response = await super.create(ctx);
+      const createdDocumentId = response?.data?.documentId;
+      try {
+        const createdEmployee: any = createdDocumentId
+          ? await strapi.db.query(EMPLOYEE_UID).findOne({
+              where: { documentId: createdDocumentId },
+              select: ['id'],
+            })
+          : null;
+        if (!createdEmployee) {
+          throw new Error('Could not load the newly created employee profile');
+        }
+
+        await strapi.db.query(EMPLOYEE_UID).update({
+          where: { id: createdEmployee.id },
+          data: { user: account.id },
+        });
+
+        if (account.role?.id !== employeeRole.id) {
+          await strapi.db.query(USER_UID).update({
+            where: { id: account.id },
+            data: { role: employeeRole.id },
+          });
+        }
+      } catch (error) {
+        try {
+          if (createdDocumentId) {
+            await strapi.documents(EMPLOYEE_UID).delete({ documentId: createdDocumentId });
+          }
+        } catch (rollbackError) {
+          strapi.log.error('Failed to roll back an employee profile after account linking failed', rollbackError);
+        }
+        throw error;
+      }
+
+      return response;
+    },
+
     // ---------- GET /api/employees ----------
     // Employees can see the directory, but not anyone's salary
     async find(ctx) {

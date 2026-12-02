@@ -130,6 +130,45 @@ export default ({ strapi }: { strapi: Core.Strapi }) => ({
     };
   },
 
+  // GET /api/user-roles/unlinked-users
+  async unlinkedUsers(ctx: { body: { data: { documentId: string; username: string; email: string; phone?: string | null; }[]; }; }) {
+    const users: any[] = await strapi.db.query(USER_UID).findMany({
+      where: {
+        confirmed: true,
+        blocked: false,
+      },
+      select: ['id', 'documentId', 'username', 'email', 'phone'],
+      populate: ['role'],
+      orderBy: { username: 'asc' },
+      limit: 1000,
+    });
+
+    const eligibleUsers = users.filter(
+      (user) => !['admin', 'hr'].includes(String(user.role?.name ?? '').toLowerCase())
+    );
+    if (eligibleUsers.length === 0) {
+      ctx.body = { data: [] };
+      return;
+    }
+
+    const linkedEmployees: any[] = await strapi.db.query(EMPLOYEE_UID).findMany({
+      where: { user: { id: { $in: eligibleUsers.map((user) => user.id) } } },
+      populate: ['user'],
+    });
+    const linkedUserIds = new Set(linkedEmployees.map((employee) => employee.user?.id));
+
+    ctx.body = {
+      data: eligibleUsers
+        .filter((user) => !linkedUserIds.has(user.id))
+        .map(({ documentId, username, email, phone }) => ({
+          documentId,
+          username,
+          email,
+          phone,
+        })),
+    };
+  },
+
   // PUT /api/user-roles/:id    body: { "roleId": 3 }
   async updateRole(ctx: { params: { id: any; }; request: { body: {}; }; badRequest: (arg0: string) => any; state: { user: { id: number; }; }; notFound: (arg0: string) => any; body: { id: any; username: any; email: any; role: any; }; }) {
     const userId = Number(ctx.params.id);

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../../hooks/useAuth';
 import { getErrorMessage } from '../../api/axiosClient';
@@ -17,6 +18,11 @@ export default function LoginPage() {
   const { login } = useAuth();
   const [serverError, setServerError] = useState('');
   const [expired] = useState(() => sessionStorage.getItem('sessionExpired') === '1');
+
+  const navigate = useNavigate();
+  const location = useLocation();
+  const justVerified = (location.state as { verified?: boolean } | null)?.verified === true;
+
   useEffect(() => {
     sessionStorage.removeItem('sessionExpired');
   }, []);
@@ -32,7 +38,16 @@ export default function LoginPage() {
       await login(values.identifier, values.password);
       // GuestRoute redirects automatically once the user is set
     } catch (error) {
-      setServerError(getErrorMessage(error));
+      const message = getErrorMessage(error);
+
+      // Strapi refuses unconfirmed accounts: send them to verify their phone
+      if (message.toLowerCase().includes('not confirmed')) {
+        navigate('/verify-phone', {
+          state: { email: values.identifier.includes('@') ? values.identifier : '' },
+        });
+        return;
+      }
+      setServerError(message);
     }
   };
 
@@ -42,6 +57,12 @@ export default function LoginPage() {
         <p className="text-xs font-semibold tracking-[0.2em] text-indigo-600">WELCOME BACK</p>
         <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">Sign in</h1>
         <p className="mt-2 text-sm text-slate-500">Access your employee workspace.</p>
+        {justVerified && (
+          <div className="mb-4 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+            Phone verified. You can sign in now.
+          </div>
+        )}
+
         {expired && !serverError && (
           <div className="mb-4 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
             Your session has expired. Please sign in again.

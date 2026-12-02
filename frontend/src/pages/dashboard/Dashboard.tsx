@@ -78,8 +78,8 @@ export default function Dashboard() {
 
       {!employee && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          Your account is not linked to an employee profile yet. Please ask an Admin to link it so you
-          can use attendance.
+          Your account is not linked to an employee profile yet. Please ask HR to create and link your
+          employee profile so you can use attendance.
         </div>
       )}
 

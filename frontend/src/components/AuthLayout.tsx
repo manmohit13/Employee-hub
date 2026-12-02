@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
 interface AuthLayoutProps {
-  mode: 'login' | 'register';
+  mode: 'login' | 'register' | 'verify';
   children: ReactNode;
 }
 
@@ -133,6 +133,7 @@ function AuthArtwork() {
 
 export default function AuthLayout({ mode, children }: AuthLayoutProps) {
   const isRegister = mode === 'register';
+  const isVerify = mode === 'verify';
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#afc6ff] p-0 sm:p-5 lg:p-7">
@@ -150,12 +151,16 @@ export default function AuthLayout({ mode, children }: AuthLayoutProps) {
               </span>
             </Link>
             <p className="text-right text-xs text-slate-500 sm:text-sm">
-              {isRegister ? 'Already a member?' : 'New to Employee Hub?'}{' '}
+              {isRegister
+                ? 'Already a member?'
+                : isVerify
+                  ? 'Already verified?'
+                  : 'New to Employee Hub?'}{' '}
               <Link
-                to={isRegister ? '/login' : '/register'}
+                to={mode === 'login' ? '/register' : '/login'}
                 className="font-semibold text-indigo-600 underline-offset-4 hover:underline"
               >
-                {isRegister ? 'Sign in' : 'Create account'}
+                {mode === 'login' ? 'Create account' : 'Sign in'}
               </Link>
             </p>
           </header>

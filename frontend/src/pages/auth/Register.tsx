@@ -1,41 +1,52 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-import { useAuth } from '../../hooks/useAuth';
+import { registerWithPhone } from '../../api/auth.api';
 import { getErrorMessage } from '../../api/axiosClient';
 import AuthLayout from '../../components/AuthLayout';
 import FormField from '../../components/FormField';
+import { isValidMobileNumber, normalizePhoneNumber } from '../../utils/phone';
 
 const authInputClass =
   'w-full rounded-none border-0 border-b border-slate-200 bg-transparent px-0 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-indigo-500 focus:ring-0';
 
 interface RegisterValues {
-  firstName: string;
-  lastName: string;
   username: string;
   email: string;
+  phone: string;
   password: string;
   confirmPassword: string;
 }
 
 export default function Register() {
-  const { register: registerUser } = useAuth();
+  const navigate = useNavigate();
   const [serverError, setServerError] = useState('');
   const {
     register,
     handleSubmit,
     getValues,
     formState: { errors, isSubmitting },
-  } = useForm<RegisterValues>();
+  } = useForm<RegisterValues>({ defaultValues: { phone: '+91' } });
 
   const onSubmit = async (values: RegisterValues) => {
     setServerError('');
     try {
-      await registerUser({
-        firstName: values.firstName,
-        lastName: values.lastName,
+      const result = await registerWithPhone({
         username: values.username,
         email: values.email,
         password: values.password,
+        phone: values.phone,
+      });
+
+      navigate('/verify-phone', {
+        replace: true,
+        state: {
+          email: result.email,
+          maskedPhone: result.maskedPhone,
+          phone: values.phone,
+          codeSent: result.codeSent,
+          warning: result.warning,
+        },
       });
     } catch (error) {
       setServerError(getErrorMessage(error));
@@ -46,40 +57,19 @@ export default function Register() {
     <AuthLayout mode="register">
       <div>
         <p className="text-xs font-semibold tracking-[0.2em] text-indigo-600">GET STARTED</p>
-        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">Sign up</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-500">
-          Create your account and join your team. Your employee profile will be created automatically.
+        <h1 className="mt-3 text-4xl font-semibold tracking-tight text-slate-950">
+          Create account
+        </h1>
+        <p className="mt-2 text-sm text-slate-500">
+          Set up your account to access your employee workspace.
         </p>
-
         {serverError && (
-          <div
-            role="alert"
-            className="mt-5 rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
+          <div role="alert" className="app-alert-error mt-6">
             {serverError}
           </div>
         )}
 
-        <form
-          onSubmit={handleSubmit(onSubmit)}
-          className="mt-6 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2"
-        >
-          <FormField
-            label="First name"
-            registration={register('firstName', { required: 'First name is required' })}
-            error={errors.firstName}
-            autoComplete="given-name"
-            placeholder="First name"
-            className={authInputClass}
-          />
-          <FormField
-            label="Last name"
-            registration={register('lastName', { required: 'Last name is required' })}
-            error={errors.lastName}
-            autoComplete="family-name"
-            placeholder="Last name"
-            className={authInputClass}
-          />
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
           <FormField
             label="Username"
             registration={register('username', {
@@ -103,6 +93,26 @@ export default function Register() {
             placeholder="you@company.com"
             className={authInputClass}
           />
+          <div>
+            <FormField
+              label="Phone number"
+              type="tel"
+              registration={register('phone', {
+                required: 'Phone number is required',
+                setValueAs: normalizePhoneNumber,
+                validate: (value) =>
+                  isValidMobileNumber(value) ||
+                  'Enter a 10-digit Indian mobile number, or include the country code for another country',
+              })}
+              error={errors.phone}
+              autoComplete="tel"
+              placeholder="9876543210 or +447700900123"
+              className={authInputClass}
+            />
+            <p className="mt-2 text-xs leading-5 text-slate-500">
+              Enter a 10-digit Indian mobile number or the full international number for another country.
+            </p>
+          </div>
           <FormField
             label="Password"
             type="password"
@@ -124,13 +134,13 @@ export default function Register() {
             })}
             error={errors.confirmPassword}
             autoComplete="new-password"
-            placeholder="Re-type password"
+            placeholder="Confirm your password"
             className={authInputClass}
           />
           <button
             type="submit"
             disabled={isSubmitting}
-            className="group mt-3 flex w-full items-center justify-between rounded-full bg-indigo-600 py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2 sm:max-w-[210px]"
+            className="group mt-2 flex w-full max-w-[240px] items-center justify-between rounded-full bg-indigo-600 py-2 pl-6 pr-2 text-sm font-semibold text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isSubmitting ? 'Creating account...' : 'Create account'}
             <span className="grid h-9 w-9 place-items-center rounded-full bg-white/20 transition group-hover:bg-white/30">

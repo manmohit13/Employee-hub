@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { getErrorMessage } from '../../api/axiosClient';
 import { getDepartments } from '../../api/department.api';
+import { getUnlinkedUsers } from '../../api/userAdmin.api';
 import {
     createEmployee,
     getEmployee,
@@ -14,7 +15,7 @@ import Avatar from '../../components/Avatar';
 import FormField from '../../components/FormField';
 import PageHeading from '../../components/PageHeading';
 import { useAuth } from '../../hooks/useAuth';
-import type { Department, MediaFile } from '../../types';
+import type { Department, MediaFile, UnlinkedUser } from '../../types';
 
 const MAX_IMAGE_MB = 2;
 const PROFILE_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -31,6 +32,7 @@ interface FormValues {
     joiningDate: string;
     status: 'active' | 'inactive';
     departmentId: string;
+    userDocumentId: string;
 }
 
 export default function EmployeeForm() {
@@ -42,6 +44,8 @@ export default function EmployeeForm() {
     const isSelfEdit = hasRole('Employee');
 
     const [departments, setDepartments] = useState<Department[]>([]);
+    const [unlinkedUsers, setUnlinkedUsers] = useState<UnlinkedUser[]>([]);
+    const [usersLoading, setUsersLoading] = useState(false);
     const [loading, setLoading] = useState(!!id);
     const [serverError, setServerError] = useState('');
 
@@ -54,6 +58,7 @@ export default function EmployeeForm() {
         register,
         handleSubmit,
         reset,
+        setValue,
         watch,
         formState: { errors, isSubmitting },
     } = useForm<FormValues>({
@@ -67,6 +72,7 @@ export default function EmployeeForm() {
             joiningDate: new Date().toISOString().slice(0, 10),
             status: 'active',
             departmentId: '',
+            userDocumentId: '',
         },
     });
 
@@ -75,6 +81,25 @@ export default function EmployeeForm() {
             .then(setDepartments)
             .catch(() => setDepartments([]));
     }, []);
+
+    useEffect(() => {
+        if (id || isSelfEdit) return;
+        let ignore = false;
+        setUsersLoading(true);
+        getUnlinkedUsers()
+            .then((users) => {
+                if (!ignore) setUnlinkedUsers(users);
+            })
+            .catch((err) => {
+                if (!ignore) setServerError(getErrorMessage(err));
+            })
+            .finally(() => {
+                if (!ignore) setUsersLoading(false);
+            });
+        return () => {
+            ignore = true;
+        };
+    }, [id, isSelfEdit]);
 
     // Load the employee when editing
     useEffect(() => {
@@ -100,6 +125,7 @@ export default function EmployeeForm() {
                     joiningDate: employee.joiningDate,
                    status: employee.employmentStatus,
                     departmentId: employee.department?.documentId ?? '',
+                    userDocumentId: '',
                 });
                 setCurrentPhoto(employee.photo ?? null);
             })
@@ -172,6 +198,7 @@ export default function EmployeeForm() {
                     joiningDate: values.joiningDate,
                     employmentStatus: values.status,
                     department: values.departmentId || null,
+                    ...(values.userDocumentId ? { user: values.userDocumentId } : {}),
                     ...photo,
                 };
 
@@ -256,6 +283,55 @@ export default function EmployeeForm() {
                                 })}
                                 error={errors.email}
                             />
+                            {!id && (
+                                <div>
+                                    <label className="mb-1 block text-sm font-medium text-slate-700">
+                                        Link existing user account <span className="text-red-600">*</span>
+                                    </label>
+                                    <select
+                                        {...register('userDocumentId', {
+                                            required: 'Select an existing user account to link',
+                                        })}
+                                        className={selectClass}
+                                        disabled={usersLoading}
+                                        onChange={(event) => {
+                                            setValue('userDocumentId', event.target.value, {
+                                                shouldValidate: true,
+                                                shouldDirty: true,
+                                            });
+                                            const selected = unlinkedUsers.find(
+                                                (account) => account.documentId === event.target.value
+                                            );
+                                            if (selected) {
+                                                setValue('email', selected.email, { shouldValidate: true });
+                                                if (selected.phone) setValue('phone', selected.phone);
+                                            }
+                                        }}
+                                    >
+                                        <option value="" disabled>
+                                            {usersLoading ? 'Loading accounts...' : 'Select an existing user...'}
+                                        </option>
+                                        {unlinkedUsers.map((account) => (
+                                            <option key={account.documentId} value={account.documentId}>
+                                                {account.username} ({account.email})
+                                            </option>
+                                        ))}
+                                    </select>
+                                    {!usersLoading && unlinkedUsers.length === 0 && (
+                                        <p className="mt-1 text-xs text-slate-500">
+                                            No verified, unlinked user accounts are available. The user must verify their phone before HR/Admin can create the employee profile.
+                                        </p>
+                                    )}
+                                    {errors.userDocumentId && (
+                                        <p className="mt-1 text-xs text-red-600">
+                                            {errors.userDocumentId.message}
+                                        </p>
+                                    )}
+                                    <p className="mt-1 text-xs text-slate-500">
+                                        Select the user who should be linked to this employee. Their email and phone will be filled in automatically.
+                                    </p>
+                                </div>
+                            )}
                             <FormField
                                 label="Designation"
                                 registration={register('designation', { required: 'Designation is required' })}

@@ -19,6 +19,12 @@ export interface UnlinkedEmployee {
   lastName: string;
   email: string;
 }
+export interface UnlinkedUser {
+  documentId: string;
+  username: string;
+  email: string;
+  phone?: string | null;
+}
 export interface MediaFile {
   id: number;
   documentId: string;

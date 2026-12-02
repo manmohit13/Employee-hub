@@ -23,3 +23,29 @@ export const registerRequest = (data: RegistrationData) =>
 
 // Our custom endpoint from Phase 5: user + role + linked employee
 export const fetchProfile = () => api.get<User>('/profile/me').then((res) => res.data);
+
+export interface RegisterInput {
+  username: string;
+  email: string;
+  password: string;
+  phone: string;
+}
+
+export interface RegisterResult {
+  email: string;
+  maskedPhone: string;
+  codeSent: boolean;
+  warning?: string;
+}
+
+// Plain axios on purpose: these calls must never carry a saved token
+export const registerWithPhone = (data: RegisterInput) =>
+  axios.post<RegisterResult>(`${API_URL}/api/phone-auth/register`, data).then((res) => res.data);
+
+export const sendPhoneCode = (email: string, phone: string) =>
+  axios
+    .post<{ maskedPhone: string }>(`${API_URL}/api/phone-auth/send-code`, { email, phone })
+    .then((res) => res.data);
+
+export const verifyPhoneCode = (email: string, code: string) =>
+  axios.post(`${API_URL}/api/phone-auth/verify`, { email, code }).then((res) => res.data);
